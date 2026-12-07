@@ -41,9 +41,9 @@ const sections = [
     details: [
       "Comprimento: distância total do cabo em metros. O limite aplicável depende da categoria, mas ainda não há limites normativos configurados para calcular aprovação.",
       "Perda de inserção: parte do sinal que se perde ao percorrer o cabo. NEXT: interferência de um par de fios sobre outro. Return Loss: sinal que retorna por reflexões e alterações de impedância.",
-      "Norma de referência e frequência identificam o critério e a faixa usados na medição; modo de teste identifica como o enlace foi testado. Informe os dados do equipamento de certificação.",
+      "Permanent Link avalia o cabeamento fixo entre o patch panel e a tomada, sem patch cords. Channel avalia o canal completo, incluindo os patch cords das extremidades. Cada modo tem limites próprios, ainda não configurados no sistema.",
       "Responsável e observações são opcionais. As medições ficam no histórico do ponto e podem ser editadas ou excluídas enquanto não forem um resultado automático imutável.",
-      "As medições novas são armazenadas como pendentes. Sem limites oficiais configurados por categoria, modo e frequência, a InfraView não declara PASS/FAIL nem apresenta um limite inventado.",
+      "As medições novas são armazenadas como pendentes. Sem limites oficiais configurados por categoria e modo, a InfraView não declara PASS/FAIL nem apresenta um limite inventado.",
     ],
   },
   {

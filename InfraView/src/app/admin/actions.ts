@@ -718,39 +718,57 @@ export async function deleteNetworkPoint(formData: FormData) {
   await refreshAdmin("Ponto de rede e certificações relacionadas excluídos.");
 }
 
+export type CertificationActionState = {
+  status: "idle" | "success" | "error";
+  message: string;
+};
+
 const certificationFields = z.object({
   networkPointId: idSchema,
   cableCategory: z.enum(["CAT5", "CAT5E", "CAT6", "CAT6A"]),
   testMode: z.nativeEnum(TestMode),
   lengthM: z.coerce.number().finite().positive(),
-  standard: z.string().trim().min(1).max(120),
-  frequencyMhz: z.coerce.number().finite().positive(),
   insertionLossDb: z.coerce.number().finite().min(0),
   nextDb: z.coerce.number().finite().min(0),
   returnLossDb: z.coerce.number().finite().min(0),
   performedBy: optionalText,
   notes: optionalText,
 });
-export async function createCertification(formData: FormData) {
+export async function createCertification(
+  _previousState: CertificationActionState,
+  formData: FormData
+): Promise<CertificationActionState> {
   const user = await requireUser();
   const parsed = certificationFields.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return await report("error", parsed.error.issues[0]?.message ?? "Confira os dados da medição.");
+  if (!parsed.success) {
+    return { status: "error", message: "Confira o ponto, a categoria, o modo e os valores obrigatórios das medições." };
+  }
   const point = await db.networkPoint.findFirst({
     where: { id: parsed.data.networkPointId, ...ownerScope(user) },
     select: { id: true, cableCategory: true },
   });
-  if (!point) return await report("error", "Ponto não encontrado na sua infraestrutura.");
+  if (!point) return { status: "error", message: "Ponto não encontrado na sua infraestrutura." };
   if (point.cableCategory !== parsed.data.cableCategory) {
-    return await report("error", "A categoria da medição deve corresponder à categoria cadastrada no ponto de rede.");
+    return { status: "error", message: "A categoria da medição deve corresponder à categoria cadastrada no ponto de rede." };
   }
-  await db.certificationTest.create({
-    data: {
-      ...parsed.data,
-      result: "PENDENTE",
-      evaluationNote: "Limites normativos oficiais não configurados; resultado PASS/FAIL não calculado.",
-    },
-  });
-  await refreshAdmin("Medições registradas como pendentes de avaliação normativa.");
+  try {
+    await db.certificationTest.create({
+      data: {
+        ...parsed.data,
+        result: "PENDENTE",
+        evaluationNote: "Limites de referência não configurados; resultado PASS/FAIL não calculado.",
+      },
+    });
+  } catch (error) {
+    console.error("Erro ao registrar medições da certificação.", error);
+    return {
+      status: "error",
+      message: "Não foi possível salvar as medições no banco de dados. Nenhum registro foi confirmado; tente novamente.",
+    };
+  }
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  return { status: "success", message: "Medições registradas no histórico como pendentes de avaliação." };
 }
 export async function updateCertification(formData: FormData) {
   const user = await requireUser();
@@ -779,7 +797,7 @@ export async function updateCertification(formData: FormData) {
       ...data,
       result: "PENDENTE",
       failReasons: null,
-      evaluationNote: "Limites normativos oficiais não configurados; resultado PASS/FAIL não calculado.",
+      evaluationNote: "Limites de referência não configurados; resultado PASS/FAIL não calculado.",
       isAutomaticallyEvaluated: false,
     },
   });

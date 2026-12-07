@@ -10,9 +10,9 @@ import ThemeToggle from "@/components/ThemeToggle";
 import BomItemForm from "./BomItemForm";
 import AdminSectionNav from "./AdminSectionNav";
 import ConfirmButton from "./ConfirmButton";
+import CertificationForm from "./CertificationForm";
 import {
   createBomItem,
-  createCertification,
   createLocation,
   createNetworkPoint,
   createPatchPanel,
@@ -670,16 +670,17 @@ export default async function AdminPage({
               Escolha o ponto, a categoria cadastrada e o modo usado pelo certificador. A categoria selecionada precisa ser igual à do ponto.
             </p>
           </div>
-          <form action={createCertification} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <CertificationForm>
             <PointSelect points={selectedLocationRecord ? visiblePoints : points} />
             <CopperCableSelect />
             <TestModeSelect />
             <div className="sm:col-span-2 lg:col-span-4 rounded-md border-t border-line pt-3">
-              <p className="text-sm font-semibold text-ink-900">Referência do teste</p>
-              <p className="mt-1 text-xs text-ink-500">Registre a norma e a frequência informadas pelo certificador.</p>
+              <p className="text-sm font-semibold text-ink-900">Escopo do teste</p>
+              <p className="mt-1 text-xs leading-5 text-ink-500">
+                Permanent Link avalia o cabeamento fixo entre o patch panel e a tomada, sem os patch cords.
+                Channel avalia o canal completo, incluindo os patch cords das extremidades.
+              </p>
             </div>
-            <Field name="standard" label="Norma de referência" hint="Identifica o padrão técnico usado pelo certificador." maxLength={120} required />
-            <Field name="frequencyMhz" label="Frequência de teste (MHz)" hint="Faixa de frequência em que a medição foi realizada." type="number" min="0.01" step="any" required />
             <div className="sm:col-span-2 lg:col-span-4 rounded-md border-t border-line pt-3">
               <p className="text-sm font-semibold text-ink-900">Medições</p>
               <p className="mt-1 text-xs text-ink-500">Informe os valores lidos no equipamento, sem comparar com limites não configurados.</p>
@@ -690,8 +691,7 @@ export default async function AdminPage({
             <Field name="returnLossDb" label="Sinal refletido · Return Loss (dB)" hint="Sinal que retorna por reflexões e alterações de impedância no cabo." type="number" min="0" step="any" required />
             <Field name="performedBy" label="Realizado por" />
             <Field name="notes" label="Observações" />
-            <button className={buttonClass}>Registrar medições</button>
-          </form>
+          </CertificationForm>
           <p className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">
             <strong>Limites de referência: não configurados.</strong> As medições serão salvas como pendentes; nenhum valor medido será apresentado como aprovação ou reprovação automática.
           </p>
@@ -717,8 +717,6 @@ export default async function AdminPage({
                     <Measurement label="Categoria do cabo" value={test.cableCategory?.replaceAll("_", " ") ?? "Não informada"} />
                     <Measurement label="Modo de teste" value={test.testMode ? test.testMode.replaceAll("_", " ") : "Não informado"} />
                     <Measurement label="Distância medida" value={test.lengthM === null ? "—" : `${test.lengthM} m`} detail="Limite de referência por categoria: não configurado." />
-                    <Measurement label="Norma de referência" value={test.standard ?? "Não informada"} />
-                    <Measurement label="Frequência do teste" value={test.frequencyMhz === null ? "—" : `${test.frequencyMhz} MHz`} />
                     <Measurement label="Perda de sinal medida" value={test.insertionLossDb === null ? "—" : `${test.insertionLossDb} dB`} detail="Limite de referência: não configurado." />
                     <Measurement label="Interferência entre pares · NEXT" value={test.nextDb === null ? "—" : `${test.nextDb} dB`} detail="Limite de referência: não configurado." />
                     <Measurement label="Sinal refletido · Return Loss" value={test.returnLossDb === null ? "—" : `${test.returnLossDb} dB`} detail="Limite de referência: não configurado." />
@@ -731,8 +729,6 @@ export default async function AdminPage({
                       <CopperCableSelect defaultValue={test.cableCategory} />
                       <TestModeSelect defaultValue={test.testMode} />
                       <Field name="lengthM" label="Distância do cabo (m)" type="number" min="0.01" step="any" defaultValue={test.lengthM ?? ""} required />
-                      <Field name="standard" label="Norma de referência" maxLength={120} defaultValue={test.standard ?? ""} required />
-                      <Field name="frequencyMhz" label="Frequência do teste (MHz)" type="number" min="0.01" step="any" defaultValue={test.frequencyMhz ?? ""} required />
                       <Field name="insertionLossDb" label="Perda de sinal (dB)" type="number" min="0" step="any" defaultValue={test.insertionLossDb ?? ""} required />
                       <Field name="nextDb" label="Interferência entre pares · NEXT (dB)" type="number" min="0" step="any" defaultValue={test.nextDb ?? ""} required />
                       <Field name="returnLossDb" label="Sinal refletido · Return Loss (dB)" type="number" min="0" step="any" defaultValue={test.returnLossDb ?? ""} required />
@@ -1119,7 +1115,7 @@ function PointSelect({ points, defaultValue }: {
   defaultValue?: string;
 }) {
   return (
-    <SelectField name="networkPointId" label="Ponto de rede" defaultValue={defaultValue ?? points[0]?.id}>
+    <SelectField name="networkPointId" label="Ponto de rede" defaultValue={defaultValue ?? points[0]?.id} required>
       {points.map((point) => <option key={point.id} value={point.id}>{point.code}</option>)}
     </SelectField>
   );

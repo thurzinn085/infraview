@@ -232,9 +232,7 @@ model CertificationTest {
   cableCategory  CableCategory?
   testMode       TestMode?
   lengthM        Float?
-  standard       String?
   failReasons    String?
-  frequencyMhz   Float?
   insertionLossDb Float?
   nextDb          Float?
   returnLossDb    Float?
